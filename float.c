@@ -1,6 +1,7 @@
 #include<stdio.h>
 #include<stdint.h>
 #include<string.h>
+#include "float.h"
 
 void pack_float(float x,uint8_t data[4]){
     uint32_t xx;
