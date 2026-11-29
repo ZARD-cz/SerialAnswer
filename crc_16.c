@@ -1,5 +1,6 @@
 #include<stdio.h>
 #include<stdint.h>
+#include "crc_16.h"
 
 uint16_t crc_16(const uint8_t *data,size_t len){
     len = len-2;
