@@ -2,6 +2,7 @@
 #include<termios.h>
 #include<string.h>
 #include<fcntl.h>
+#include<unistd.h>
 
 
 int set_uart(const char *path){
@@ -39,6 +40,7 @@ int set_uart(const char *path){
 }
 
 int main(){
+    set_uart("/dev/pts/4");
     return 0;
 }
 
