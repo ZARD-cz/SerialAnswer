@@ -1,5 +1,5 @@
 #ifndef FLOAT_H_
-#define FLOAT_H_H
+#define FLOAT_H_
 
 void pack_float(float x,uint8_t data[4]);
 
