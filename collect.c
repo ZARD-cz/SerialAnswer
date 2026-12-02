@@ -5,13 +5,14 @@
 #include "crc_16.h"
 #include "collect.h"
 
-size_t collect_data(uint8_t *data,size_t len,uint8_t *out,size_t out_cup,size_t *remove){
+size_t collect_data(uint8_t *data,size_t len,uint8_t *out,
+    size_t out_cup,size_t *remove){
     *remove = 0;
     uint8_t* p= data;
     size_t n = len;
     size_t look =0;
     while(n>=2){
-    int i=0;
+    size_t i=0;
     int a=0;
         for(i=0;i+1<n;i++){
             if(p[i]==0xA5 && p[i+1]==0X5A){
@@ -23,6 +24,7 @@ size_t collect_data(uint8_t *data,size_t len,uint8_t *out,size_t out_cup,size_t 
             if(p[n-1]==0XA5){
                 look+=n-1;
             }else look+=n;
+            *remove = look;
             return 0;
         }
         p=p+i;
