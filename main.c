@@ -5,83 +5,76 @@
 #include<unistd.h>
 #include<errno.h>
 #include<stdint.h>
-
-int set_uart(const char *path){
-    int fd = open(path, O_RDWR | O_NOCTTY | O_NONBLOCK);
-    if (fd < 0) {
-        return -1;
-    }
-    struct termios tio;
-    if (tcgetattr(fd, &tio) != 0) {
-        close(fd);
-        return -1;
-    }    
-    cfmakeraw(&tio);
-    tio.c_cflag &= ~CSIZE;
-    tio.c_cflag |= CS8;
-    tio.c_cflag &= ~PARENB;
-    tio.c_cflag &= ~CSTOPB;
-    tio.c_cflag |= CREAD | CLOCAL;    
-    tio.c_cflag &= ~CRTSCTS;
-    tio.c_iflag &= ~(IXON | IXOFF | IXANY);
-    tio.c_cc[VMIN] = 0;
-    tio.c_cc[VTIME] = 0;
-    cfsetispeed(&tio,B115200);
-    cfsetospeed(&tio,B115200);
-    if (tcsetattr(fd,TCSANOW,&tio) != 0) {
-        close(fd);
-        return -1;
-    }
-    return fd;
-}
-
-
+#include<stddef.h>
+#include<math.h>
+#include "float.h"
+#include "setuart.h"
+#include "crc_16.h"
+#include "build.h"
+#include "collect.h"
+#include "client.h"
 
 int main(){
-    int fd = set_uart("/dev/pts/5");
-    if (fd < 0) {
-        fprintf(stderr, "Failed to set UART\n");
-        return -1;
+    if(client_connect("/dev/pts/4")<0){
+        fprintf(stderr,"打开串口失败\n");
+        return 1;
     }
-    const uint8_t data[]= {0xA5,0X5A,0x03,0X02,0x31,0x00,0xD8,0X47};
-    int n=write(fd, data, sizeof(data));
-    printf("n=%d\n", n);
-    if(n<0) printf("写入失败");
-    int reclen=0;
-    switch(data[5]){
-        case 0x02 : {reclen = 18;
-                    break;}
-        case 0x20 : {reclen = 9;
-                    break;}
-        case 0x01 : {reclen = 19;
-                    break;}
-        case 0x30 : {reclen = 18;
-                    break;}
-        case 0x03 : {reclen = 14;
-                    break;}
-        case 0x40 : {reclen = 12;
-                    break;}
-    }//未包括：观测底片 应答状态码
 
-    uint8_t rec[256];
-    int total = 0;
-    for(int i=0;i<500;++i){
-        int r = read(fd,rec + total,sizeof(rec) - total);
-        if(r>0){
-            total +=r;
-            if(total >=reclen) break;
-        }else if(r<0 && errno != EAGAIN && errno != EWOULDBLOCK){
-            perror("读取失败");break;
-        } 
-        usleep(1000);
+    nameplate np;
+    if(!read_nameplate(&np)){
+        fprintf(stderr,"读取铭牌信息失败\n");
+        client_disconnect();
+        return 1;
     }
-    printf("收到%d的字节",total);
-    for(int i=0;i<total;i++){
-        printf("%02X ",rec[i]);
+
+    sampling look;
+    track tr;
+    
+    for(int ch=0;ch<3;ch++){
+        float raw;
+        if(ch == 1) raw = np.raw_angle[0];
+        else if(ch == 2) raw = np.raw_angle[1];
+        else raw = np.raw_angle[2];
+        if(!search_peak(ch,raw,np.shreshold,&look)){
+            fprintf(stderr,"找峰失败\n");
+            client_disconnect();
+            return 1;
+        }
+        tr.sample = look.id;
+        tr.road = ch;
+        tr.current_angle = look.current_angle;
+        tr.light = light_of(&look,ch);
+        reply r;
+        if(!gettrack(&tr,1,&r)){
+        client_disconnect();
+        return 1;
+        }
     }
-    printf("\n");
+    note note;
+    if(!read_note(&note)){
+        client_disconnect();
+        return 1;
+    }
 
+    if(note.record_maxangle[0] < np.shreshold || note.record_maxangle[1] < np.shreshold || note.record_maxangle[2] < np.shreshold){
+        client_disconnect();
+        return 1;
+    }
+    if(note.turn){
+        printf("success");
+        client_disconnect();
+        return 0;
+    }
 
-    close(fd);
+    reply r;
+    if(!confirm(&r)){
+        client_disconnect();
+        return 1;
+    }
+
+    read_note(&note);
+
+    client_disconnect();
+
     return 0;
 }
