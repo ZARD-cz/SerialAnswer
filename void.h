@@ -6,18 +6,12 @@
 #include<stdint.h>
 #include<stddef.h>
 #include<sys/time.h>
-#include<stdio.h>
-#include<stdint.h>
 #include<string.h>
 #include <errno.h>
 #include<termios.h>
 #include<fcntl.h>
 #include<unistd.h>
-#include<stdio.h>
-#include<stdint.h>
-#include<stdio.h>
-#include<stdint.h>
-#include<string.h>
+
 
 size_t build(uint8_t type,uint8_t seq,const uint8_t *load,size_t datalen,uint8_t *out,size_t out_cup);
 int set_uart(const char *path);
