@@ -193,7 +193,7 @@ static void parse_sample(const uint8_t *f, size_t flen)
 
 int main(void)
 {
-    int fd = set_uart("/dev/pts/4");
+    int fd = set_uart("/dev/pts/3");
     if (fd < 0) {
         fprintf(stderr, "打开串口失败：请确认仪器已启动且路径正确\n");
         return 1;

@@ -1,7 +1,4 @@
-#include<stdio.h>
-#include<stdint.h>
-#include<string.h>
-#include "float.h"
+#include "void.h"
 
 void pack_float(float x,uint8_t data[4]){
     uint32_t xx;
@@ -22,6 +19,6 @@ float unpack_float(const uint8_t data[4]){
     return xx;
 }
 
-static uint16_t collect_uint16(const uint8_t* data){
+uint16_t collect_uint16(const uint8_t* data){
     return (uint16_t)(data[0] | ((uint16_t)data[1]<<8));
 }
