@@ -1,6 +1,4 @@
-#include<stdio.h>
-#include<stdint.h>
-#include "crc_16.h"
+#include "void.h"
 
 void crc_16(const uint8_t *data,size_t len,uint8_t *out){
     uint16_t crc = 0xFFFF;

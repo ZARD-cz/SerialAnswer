@@ -1,9 +1,4 @@
-#include<stdio.h>
-#include<stdint.h>
-#include<stddef.h>
-#include<string.h>
-#include "crc_16.h"
-#include "collect.h"
+#include "void.h"
 
 size_t collect_data(uint8_t *data,size_t len,uint8_t *out,
     size_t out_cup,size_t *remove){

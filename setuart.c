@@ -1,11 +1,4 @@
-#define _DEFAULT_SOURCE
-#include<stdio.h>
-#include<termios.h>
-#include<string.h>
-#include<fcntl.h>
-#include<unistd.h>
-#include<stdint.h>
-#include "setuart.h"
+#include  "void.h"
 
 
 int set_uart(const char *path){

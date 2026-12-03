@@ -1,8 +1,4 @@
-#include<stdio.h>
-#include<stdint.h>
-#include<sys/time.h>
-#include "build.h"
-#include "crc_16.h"
+#include"void.h"
 
 
 size_t build(uint8_t type,uint8_t seq,const uint8_t *load,size_t datalen,uint8_t *out,size_t out_cup){
