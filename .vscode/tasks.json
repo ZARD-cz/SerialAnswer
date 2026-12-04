@@ -1,28 +1,19 @@
 {
+    "version": "2.0.0",
     "tasks": [
         {
-            "type": "cppbuild",
-            "label": "C/C++: g++ 生成活动文件",
-            "command": "/usr/bin/g++",
-            "args": [
-                "-fdiagnostics-color=always",
-                "-g",
-                "${file}",
-                "-o",
-                "${fileDirname}/${fileBasenameNoExtension}"
-            ],
-            "options": {
-                "cwd": "${fileDirname}"
-            },
-            "problemMatcher": [
-                "$gcc"
-            ],
+            "label": "一键编译并运行",
+            "type": "shell",
+            "command": "gcc -std=c11 -Wall -Wextra -O2 main.c tool.c setuart.c build.c collect.c float.c crc_16.c -lm -o serial_answer && ./serial_answer /dev/pts/2",
             "group": {
                 "kind": "build",
                 "isDefault": true
             },
-            "detail": "调试器生成的任务。"
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "focus": true
+            }
         }
-    ],
-    "version": "2.0.0"
+    ]
 }

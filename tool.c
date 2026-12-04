@@ -1,5 +1,9 @@
 #define _POSIX_C_SOURCE 199309L
 #include "void.h"
+int fd=-1;
+uint8_t seq=0;
+uint8_t rec_buf[256];
+size_t recbuf_len = 0;
 
 int64_t now_ms(void){
     struct timespec t;
@@ -70,4 +74,27 @@ int send_cmd(uint8_t type,const void* load,uint8_t len,uint8_t*out){
     return 0;
 }
 
+int direct(int ticks,float rate , uint8_t *samp){
+    ticks = ((ticks % 3600) + 3600) %3600;
+    float target = ticks /10.0f;
 
+    uint8_t r[72];
+    uint8_t angle_bt[4];
+    pack_float(target,angle_bt);
+    if(!send_cmd(0X20,angle_bt,4,r)) return 0;
+
+    float cur = unpack_float(r+6);
+    double d = fabs((double)target - cur);
+    double shortest_angle = fmin(d,360.0 - d);
+    sleep_ms((int)ceil(shortest_angle / rate * 1000.0));
+
+    for(int i=0;i<80;i++){
+        if(!send_cmd(0X02,NULL,0,samp))return 0;
+        if(samp[22]==0 && fabsf(unpack_float(samp + 8) - target)<0.05f)return 1;
+
+        sleep_ms(30);
+
+    }
+    return 0;
+    
+}
