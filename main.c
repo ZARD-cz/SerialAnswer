@@ -3,7 +3,7 @@
 
 
 int main(){
-    fd = set_uart("/dev/pts/2");
+    fd = set_uart("/dev/pts/1");
     if(fd<0)return 1;
 
     uint8_t plate[72], samp[72] , note[72];
@@ -15,10 +15,10 @@ int main(){
     for(int ch = 0;ch<3;ch++){
         int ticks = (int)lroundf(unpack_float(plate + 8 + ch*4)*10.0f);
         if(!direct(ticks,rate,samp))return 1;
-        uint16_t light = unpack_float(samp +16+ch*2);
+        uint16_t light = collect_uint16(samp +16+ch*2);
 
         if(light < thresh){
-            int base =(int)lroundf(collect_uint16(samp+8)*10.0f);
+            int base =(int)lroundf(unpack_float(samp+8)*10.0f);
             int delta = (1000 - (int)light)/2;
             if(!direct(base+delta,rate,samp))return 1;
             light = collect_uint16(samp+16+ch*2);

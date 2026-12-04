@@ -4,7 +4,7 @@
         {
             "label": "一键编译并运行",
             "type": "shell",
-            "command": "gcc -std=c11 -Wall -Wextra -O2 main.c tool.c setuart.c build.c collect.c float.c crc_16.c -lm -o serial_answer && ./serial_answer /dev/pts/2",
+            "command": "gcc -std=c11 -Wall -Wextra -O2 main.c tool.c setuart.c build.c collect.c float.c crc_16.c -lm -o serial_answer && ./serial_answer /dev/pts/1",
             "group": {
                 "kind": "build",
                 "isDefault": true
